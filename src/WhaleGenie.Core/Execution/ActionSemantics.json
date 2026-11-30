@@ -3762,7 +3762,7 @@
     "Waits": true,
     "TimeoutSource": "Step",
     "TimeoutField": "",
-    "StepTimeoutMs": 10000,
+    "StepTimeoutMs": 30000,
     "Parameters": [
       {
         "Name": "window",
@@ -5255,7 +5255,7 @@
     "Waits": true,
     "TimeoutSource": "Step",
     "TimeoutField": "",
-    "StepTimeoutMs": 10000,
+    "StepTimeoutMs": 30000,
     "Parameters": [
       {
         "Name": "window",
@@ -7890,6 +7890,7 @@
         "Unit": "Count",
         "EmptyMeans": "Unset",
         "Minimum": 1,
+        "Maximum": 200,
         "ValueForm": "Value",
         "Picker": "None",
         "Required": true,
@@ -16195,7 +16196,7 @@
     "Waits": true,
     "TimeoutSource": "Step",
     "TimeoutField": "",
-    "StepTimeoutMs": 10000,
+    "StepTimeoutMs": 30000,
     "Parameters": [
       {
         "Name": "url",
@@ -17238,6 +17239,39 @@
         ],
         "ChildKeys": [],
         "OptionKey": "Run.BadMatchMode"
+      },
+      {
+        "Name": "caseSensitive",
+        "Group": "address",
+        "Shape": "Bool",
+        "ValueForm": "Text",
+        "Picker": "None",
+        "Required": false,
+        "DefaultValue": "false",
+        "Options": [],
+        "ChildKeys": []
+      },
+      {
+        "Name": "trim",
+        "Group": "address",
+        "Shape": "Bool",
+        "ValueForm": "Text",
+        "Picker": "None",
+        "Required": false,
+        "DefaultValue": "true",
+        "Options": [],
+        "ChildKeys": []
+      },
+      {
+        "Name": "multiline",
+        "Group": "address",
+        "Shape": "Bool",
+        "ValueForm": "Text",
+        "Picker": "None",
+        "Required": false,
+        "DefaultValue": "false",
+        "Options": [],
+        "ChildKeys": []
       }
     ],
     "Returns": []
@@ -17251,7 +17285,7 @@
     "Waits": true,
     "TimeoutSource": "Step",
     "TimeoutField": "",
-    "StepTimeoutMs": 10000,
+    "StepTimeoutMs": 30000,
     "Parameters": [
       {
         "Name": "loadState",
@@ -17670,10 +17704,10 @@
     "Hidden": false,
     "SendsInput": false,
     "LooksAtScreen": false,
-    "Waits": false,
-    "TimeoutSource": "None",
+    "Waits": true,
+    "TimeoutSource": "Step",
     "TimeoutField": "",
-    "StepTimeoutMs": 0,
+    "StepTimeoutMs": 5000,
     "Parameters": [
       {
         "Name": "tabHow",
@@ -17697,7 +17731,7 @@
         "Group": "tab",
         "Shape": "Number",
         "Unit": "Count",
-        "EmptyMeans": "Zero",
+        "EmptyMeans": "Unset",
         "Minimum": 1,
         "Maximum": 50,
         "ValueForm": "Value",
@@ -18053,10 +18087,10 @@
     "Hidden": false,
     "SendsInput": false,
     "LooksAtScreen": false,
-    "Waits": false,
-    "TimeoutSource": "None",
+    "Waits": true,
+    "TimeoutSource": "Step",
     "TimeoutField": "",
-    "StepTimeoutMs": 0,
+    "StepTimeoutMs": 600000,
     "Parameters": [
       {
         "Name": "packages",
@@ -18343,10 +18377,10 @@
     "Hidden": false,
     "SendsInput": false,
     "LooksAtScreen": false,
-    "Waits": false,
-    "TimeoutSource": "None",
+    "Waits": true,
+    "TimeoutSource": "Step",
     "TimeoutField": "",
-    "StepTimeoutMs": 0,
+    "StepTimeoutMs": 600000,
     "Parameters": [
       {
         "Name": "packages",

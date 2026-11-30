@@ -195,6 +195,13 @@ public interface IBrowserDevice
     void SwitchTab(TabChoice choice, int index, string match);
 
     /// <summary>
+    /// The same switch when the step carries a timeout: waiting for a tab a click just opened is
+    /// bounded by the step's own budget, or by the device's short fallback when the step has none.
+    /// </summary>
+    void SwitchTab(TabChoice choice, int index, string match, int timeoutMs)
+        => SwitchTab(choice, index, match);
+
+    /// <summary>
     /// Closes the tab the browser is on and moves to another one, which is what a macro does with
     /// the tab a click opened once it has read what it came for. Closing the last tab leaves no
     /// page behind, and the steps after it are refused like any other step with no browser open.
