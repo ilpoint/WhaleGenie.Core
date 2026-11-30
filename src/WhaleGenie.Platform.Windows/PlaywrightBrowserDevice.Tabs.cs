@@ -8,9 +8,6 @@ namespace WhaleGenie.Platform.Windows;
 // The tab a macro works in: switching by number, title or address, and closing one.
 public sealed partial class PlaywrightBrowserDevice
 {
-    public void SwitchTab(TabChoice choice, int index, string match)
-        => SwitchTab(choice, index, match, 0);
-
     public void SwitchTab(TabChoice choice, int index, string match, int timeoutMs)
         => OnPage(async () =>
         {
