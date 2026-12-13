@@ -32,7 +32,7 @@ public sealed class GraphExecutor
             throw new InvalidOperationException($"entry node is missing: {graph.EntryId}");
         }
 
-        return await WalkAsync(graph, nodes, runner, prefix: string.Empty, cancellationToken)
+        return await WalkAsync(graph, nodes, runner, prefix: string.Empty, repeatIndex: null, cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -45,6 +45,7 @@ public sealed class GraphExecutor
         IReadOnlyDictionary<string, ExecutableGraphNode> nodes,
         GraphNodeRunner runner,
         string prefix,
+        int? repeatIndex,
         CancellationToken cancellationToken)
     {
         var executed = new List<string>();
@@ -77,7 +78,7 @@ public sealed class GraphExecutor
                 errorContext = null;
             }
 
-            var inputs = Inputs(graph, current, outputs, errorContext);
+            var inputs = Inputs(graph, current, outputs, errorContext, repeatIndex);
             var result = await runner(node.Step, inputs, cancellationToken).ConfigureAwait(false);
 
             foreach (var (key, value) in result.Outputs)
@@ -86,6 +87,7 @@ public sealed class GraphExecutor
             }
 
             executed.Add(prefix + current);
+            executed.AddRange(result.ExecutedNodeIds);
 
             if (result.Stopped)
             {
@@ -132,7 +134,7 @@ public sealed class GraphExecutor
                 return new GraphRunResult { ExecutedNodeIds = executed, Failures = failures };
             }
 
-            if (!string.IsNullOrEmpty(result.Branch) && node.Lists.TryGetValue(result.Branch, out var child))
+            if (!string.IsNullOrEmpty(result.Branch) && Child(node, result.Branch) is { } child)
             {
                 for (var repeat = 0; repeat < result.Repeat; repeat++)
                 {
@@ -141,16 +143,18 @@ public sealed class GraphExecutor
                         Index(child),
                         runner,
                         prefix + current + "/",
+                        repeat,
                         cancellationToken).ConfigureAwait(false);
 
                     executed.AddRange(childResult.ExecutedNodeIds);
                     failures.AddRange(childResult.Failures);
-                    if (childResult.Failed)
+                    if (childResult.Failed || childResult.Stopped)
                     {
                         return new GraphRunResult
                         {
                             ExecutedNodeIds = executed,
                             Failures = failures,
+                            Stopped = childResult.Stopped,
                         };
                     }
                 }
@@ -182,7 +186,8 @@ public sealed class GraphExecutor
         ExecutableGraph graph,
         string nodeId,
         IReadOnlyDictionary<(string Node, string Port), object?> outputs,
-        ErrorContext? errorContext)
+        ErrorContext? errorContext,
+        int? repeatIndex)
     {
         var inputs = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var edge in graph.Edges)
@@ -200,6 +205,11 @@ public sealed class GraphExecutor
             inputs[name] = value;
         }
 
+        if (repeatIndex is { } index)
+        {
+            inputs[GraphPorts.RepeatIndex] = index;
+        }
+
         if (errorContext is not null)
         {
             inputs[GraphPorts.CaughtKey] = errorContext.Key;
@@ -209,6 +219,30 @@ public sealed class GraphExecutor
         }
 
         return inputs;
+    }
+
+    /// <summary>Resolves a one-level list name or a nested <c>list/node/list</c> branch path.</summary>
+    private static ExecutableGraph? Child(ExecutableGraphNode node, string branch)
+    {
+        var separator = branch.IndexOf('/');
+        if (separator < 0)
+        {
+            return node.Lists.TryGetValue(branch, out var direct) ? direct : null;
+        }
+
+        if (!node.Lists.TryGetValue(branch[..separator], out var container))
+        {
+            return null;
+        }
+
+        var rest = branch[(separator + 1)..].Split('/');
+        if (rest.Length != 2
+            || container.Nodes.FirstOrDefault(candidate => candidate.Step.Id == rest[0]) is not { } childNode)
+        {
+            return null;
+        }
+
+        return childNode.Lists.TryGetValue(rest[1], out var child) ? child : null;
     }
 
     /// <summary>The one outgoing edge of a kind, or null when the token stops here.</summary>

@@ -34,6 +34,9 @@ public static class GraphPorts
     public const string CaughtNode = "caught.node";
 
     public const string CaughtAttempts = "caught.attempts";
+
+    /// <summary>The zero-based round while a child graph is repeated.</summary>
+    public const string RepeatIndex = "graph.repeatIndex";
 }
 
 /// <summary>
@@ -100,6 +103,9 @@ public sealed class GraphNodeResult
 
     /// <summary>The run itself was stopped while this node was executing; the graph ends here.</summary>
     public bool Stopped { get; init; }
+
+    /// <summary>Child nodes carried out by a container before it returned, already prefixed.</summary>
+    public IReadOnlyList<string> ExecutedNodeIds { get; init; } = [];
 }
 
 /// <summary>One failure a graph run met, and whether an error edge or a failure rule took it.</summary>
